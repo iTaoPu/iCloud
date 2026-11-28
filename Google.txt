@@ -6,7 +6,7 @@
 ! Description: Completely blocks all Google-related domains (including YouTube).
 ! ------------------------------------
 ! Version: 1.0.14.74
-! Update Time: 2026-11-26 09:41:02
+! Update Time: 2026-11-29 07:28:23
 
 ||adgoogle.net^
 ||crashlytics.com^
