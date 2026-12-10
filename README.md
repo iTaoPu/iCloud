@@ -4,7 +4,7 @@
 所有播放源均收集于互联网🌐，仅供**测试研究使用**，不得**商用**。
 
 
-本项目不存储任何的流媒体内容，所有的法律责任与后果应由使用者自行承担。
+所有的法律责任与后果应由使用者自行承担。
 
 <p>
 <img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/YuWell-Loong/iCloud">
