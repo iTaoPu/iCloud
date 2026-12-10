@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Github 增強 - 高速下載
 // @namespace    https://i叚娤.倖鍢.net.cn
-// @version      9.9.9
+// @version      9.9.9.0
 // @author       言氏稗客
 // @description  人的白嫖，就如同高山滚石一般，一旦开始，就再也停不下了 —— 「鲁迅」—— 精确 0.5px 对齐
 // @match        *://github.com/*
@@ -14,7 +14,7 @@
     'use strict';
 
     const raw_url = [
-        ['https://cdn.sspai.net.cn/raw.githubusercontent.com', '中国', '少数π⁺（Cloudflare加速）', false],
+        ['https://cdn.sspai.pp.ua/raw.githubusercontent.com', '中国', '少数π⁺（Cloudflare加速）', false],
         ['https://gh-proxy.com/raw.githubusercontent.com', '全球', 'Gh-Proxy.com（Cloudflare加速）', false],
         ['https://cdn.jsdmirror.cn', '中国', 'JsDMirror（China加速）', true],
         ['https://cdn.jsdelivr.net', '美国', 'JsDelivr（CDN加速）', true],
