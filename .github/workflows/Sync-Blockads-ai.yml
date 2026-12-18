@@ -1,0 +1,106 @@
+name: Sync Blockads-ai
+on:
+  schedule:
+    # 每 24 小时运行一次（UTC 00:00 = 北京/香港时间 08:00）
+    - cron: '0 0 * * *'
+  workflow_dispatch: # 允许在 GitHub Actions 页面手动立即触发
+
+permissions:
+  contents: write
+
+env:
+  UPSTREAM_REPO: pass-with-high-score/blockads-ai
+  ASSET_NAME: adblock_trees.bin
+  TARGET_PATH: blockads-ai.bin
+  VERSION_FILE: .adblock_version
+  # 设为 true 时，如果上游把新版本标为 Pre-release 也会抓取；默认 false 只取 latest
+  INCLUDE_PRERELEASE: 'false'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check latest release and download if updated
+        id: check_update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if [ "${INCLUDE_PRERELEASE}" = "true" ]; then
+            RELEASE_JSON=$(curl -fsSL \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              "https://api.github.com/repos/${UPSTREAM_REPO}/releases" | jq '.[0]')
+          else
+            RELEASE_JSON=$(curl -fsSL \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              "https://api.github.com/repos/${UPSTREAM_REPO}/releases/latest")
+          fi
+
+          LATEST_TAG=$(echo "$RELEASE_JSON" | jq -r '.tag_name // empty')
+          if [ -z "$LATEST_TAG" ]; then
+            echo "ERROR: 无法从 ${UPSTREAM_REPO} 获取 tag_name"
+            exit 1
+          fi
+
+          DOWNLOAD_URL=$(echo "$RELEASE_JSON" | jq -r --arg name "$ASSET_NAME" '
+            .assets[]? | select(.name == $name) | .browser_download_url
+          ' | head -n 1)
+
+          if [ -z "$DOWNLOAD_URL" ]; then
+            DOWNLOAD_URL="https://github.com/${UPSTREAM_REPO}/releases/download/${LATEST_TAG}/${ASSET_NAME}"
+          fi
+
+          CURRENT_TAG=""
+          if [ -f "${VERSION_FILE}" ]; then
+            CURRENT_TAG=$(tr -d '[:space:]' < "${VERSION_FILE}")
+          fi
+
+          echo "Current tag: ${CURRENT_TAG:-<none>}"
+          echo "Latest tag:  ${LATEST_TAG}"
+          echo "Download URL: ${DOWNLOAD_URL}"
+
+          if [ "$LATEST_TAG" = "$CURRENT_TAG" ] && [ -f "${TARGET_PATH}" ]; then
+            echo "Already up to date."
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          mkdir -p "$(dirname "${TARGET_PATH}")"
+          curl -fsSL --retry 4 --retry-delay 5 --connect-timeout 15 \
+            -o "${TARGET_PATH}.tmp" "${DOWNLOAD_URL}"
+
+          if [ ! -s "${TARGET_PATH}.tmp" ]; then
+            echo "ERROR: 下载的文件为空"
+            rm -f "${TARGET_PATH}.tmp"
+            exit 1
+          fi
+
+          mv "${TARGET_PATH}.tmp" "${TARGET_PATH}"
+          printf '%s\n' "$LATEST_TAG" > "${VERSION_FILE}"
+
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+          echo "tag=${LATEST_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push updated file
+        if: steps.check_update.outputs.updated == 'true'
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add "${TARGET_PATH}" "${VERSION_FILE}"
+
+          if git diff --staged --quiet; then
+            echo "No content diff to commit."
+            exit 0
+          fi
+
+          git commit -m "chore: sync ${TARGET_PATH} to ${{ steps.check_update.outputs.tag }}"
+          git push
