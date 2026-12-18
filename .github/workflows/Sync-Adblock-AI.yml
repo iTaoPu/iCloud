@@ -1,0 +1,81 @@
+name: Sync adblock-ai
+
+on:
+  schedule:
+    # 每 24 小时执行一次（UTC 00:00，即北京时间 08:00）
+    - cron: '0 0 * * *'
+  workflow_dispatch: # 支持在 GitHub 页面手动触发
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check latest release and download if updated
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          REPO="pass-with-high-score/blockads-ai"
+          ASSET_NAME="adblock_trees.bin"
+          TARGET_PATH="adblock_trees.bin" # 如需放子目录可修改，例如 assets/adblock_trees.bin
+          VERSION_FILE=".adblock_version"
+
+          # 获取最新 Release 信息（若仓库有预发布版本且 latest 为空，可改用 /releases 列表取第一条）
+          RELEASE_JSON=$(curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${REPO}/releases/latest")
+
+          LATEST_TAG=$(echo "$RELEASE_JSON" | jq -r '.tag_name // empty')
+          if [ -z "$LATEST_TAG" ]; then
+            echo "未能获取到最新 tag_name"
+            exit 1
+          fi
+
+          CURRENT_TAG=""
+          if [ -f "$VERSION_FILE" ]; then
+            CURRENT_TAG=$(cat "$VERSION_FILE" | tr -d '[:space:]')
+          fi
+
+          echo "当前版本: ${CURRENT_TAG:-无}"
+          echo "最新版本: ${LATEST_TAG}"
+
+          if [ "$LATEST_TAG" = "$CURRENT_TAG" ] && [ -f "$TARGET_PATH" ]; then
+            echo "已是最新版本，无需更新。"
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${LATEST_TAG}/${ASSET_NAME}"
+          echo "正在下载: ${DOWNLOAD_URL}"
+
+          mkdir -p "$(dirname "$TARGET_PATH")"
+          curl -fL --retry 3 --retry-delay 5 -o "${TARGET_PATH}.tmp" "$DOWNLOAD_URL"
+          mv "${TARGET_PATH}.tmp" "$TARGET_PATH"
+          echo "$LATEST_TAG" > "$VERSION_FILE"
+
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+          echo "tag=${LATEST_TAG}" >> "$GITHUB_OUTPUT"
+        id: check_update
+
+      - name: Commit and push changes
+        if: steps.check_update.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add "$TARGET_PATH" .adblock_version 2>/dev/null || git add -A
+          if git diff --staged --quiet; then
+            echo "文件内容无变化，跳过提交。"
+            exit 0
+          fi
+
+          git commit -m "chore: update adblock_trees.bin to ${{ steps.check_update.outputs.tag }}"
+          git push
