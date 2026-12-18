@@ -1,4 +1,4 @@
-name: Sync blockads-ai
+name: Sync Blockads-Ai
 
 on:
   schedule:
