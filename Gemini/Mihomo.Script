@@ -11,8 +11,8 @@ const domesticNameservers = [
 ];
 
 const foreignNameservers = [
-  "https://dns.cloudflar.com/dns-query", // Cloudflare DNS
-  "https://dns.google/dns-query",        // Google DNS
+  "https://dns.cloudflare.com/dns-query", // Cloudflare DNS
+  "https://dns.google/dns-query",         // Google DNS
 ];
 
 // ===================== DNS配置（防泄露核心） =====================
@@ -280,6 +280,34 @@ function main(config) {
 
   // 5. 设置日志级别
   config["log-level"] = "error";
+
+  // 6. 清理/对齐所有节点的 dialer-proxy（避免覆写组名后触发 not found）
+  if (Array.isArray(config.proxies)) {
+    const groups = Array.isArray(config["proxy-groups"]) ? config["proxy-groups"] : [];
+    const validTargets = new Set(["DIRECT", "REJECT"]);
+    for (const g of groups) {
+      if (g && typeof g.name === "string" && g.name) validTargets.add(g.name);
+    }
+    for (const p of config.proxies) {
+      if (p && typeof p.name === "string" && p.name) validTargets.add(p.name);
+    }
+    const fallbackGroup =
+      groups.find((g) => g && g.name === "🌐节点选择")?.name ||
+      groups[0]?.name ||
+      null;
+
+    for (const proxy of config.proxies) {
+      if (!proxy || typeof proxy !== "object" || !("dialer-proxy" in proxy)) continue;
+      const target = typeof proxy["dialer-proxy"] === "string" ? proxy["dialer-proxy"].trim() : "";
+      if (!target || target === proxy.name || !validTargets.has(target)) {
+        if (fallbackGroup && fallbackGroup !== proxy.name) {
+          proxy["dialer-proxy"] = fallbackGroup;
+        } else {
+          delete proxy["dialer-proxy"];
+        }
+      }
+    }
+  }
 
   return config;
 }
