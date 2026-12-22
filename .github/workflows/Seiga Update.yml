@@ -2,7 +2,7 @@ name: Seiga Update
 
 on:
   schedule:
-    - cron: '0 12 */2 * *'
+    - cron: '19 12 */2 * *'
   workflow_dispatch:
 
 permissions:
