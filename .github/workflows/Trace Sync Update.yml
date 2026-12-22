@@ -1,4 +1,4 @@
-name: Trace Daily Update
+name: Trace Sync Update
 
 on:
   schedule:
