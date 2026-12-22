@@ -2,7 +2,7 @@ name: Trace Daily Update
 
 on:
   schedule:
-    - cron: '13 10 */2 * *'
+    - cron: '13 10 * * *'
   workflow_dispatch:
 
 permissions:
