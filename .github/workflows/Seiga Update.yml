@@ -1,4 +1,4 @@
-name: Seiga Daily Update
+name: Seiga Update
 
 on:
   schedule:
