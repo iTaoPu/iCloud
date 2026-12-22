@@ -1,4 +1,4 @@
-name: AWAvenue Update
+name: AWAvenue Sync Update
 
 # 触发条件：每3天自动运行 + 手动触发
 on:
