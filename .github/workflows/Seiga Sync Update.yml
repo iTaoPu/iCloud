@@ -1,4 +1,4 @@
-name: Seiga Update
+name: Seiga Sync Update
 
 on:
   schedule:
