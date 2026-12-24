@@ -170,10 +170,42 @@ const rules = [
 ];
 
 // ===================== 代理组通用配置 =====================
+const pingPrimaryUrl = "http://cp.cloudflare.com/generate_204";
+const pingFallbackUrl = "http://www.gstatic.com/generate_204";
+let activePingUrl = pingPrimaryUrl;
+let pingFallbackPromise = null;
+
+function resolvePingUrl() {
+  if (typeof fetch !== "function") return activePingUrl;
+  if (!pingFallbackPromise) {
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = setTimeout(() => {
+      if (controller) controller.abort();
+    }, 2000);
+    pingFallbackPromise = fetch(pingPrimaryUrl, {
+      method: "HEAD",
+      cache: "no-store",
+      signal: controller ? controller.signal : undefined
+    })
+      .then((res) => {
+        if (!res || (!res.ok && res.status !== 204)) {
+          activePingUrl = pingFallbackUrl;
+        }
+        return activePingUrl;
+      })
+      .catch(() => {
+        activePingUrl = pingFallbackUrl;
+        return activePingUrl;
+      })
+      .finally(() => clearTimeout(timer));
+  }
+  return activePingUrl;
+}
+
 const groupBaseOption = {
   "interval": 300,
   "timeout": 5000,
-  "url": "https://www.google.com/generate_204",
+  "url": pingPrimaryUrl,
   "lazy": true,
   "max-failed-times": 3,
   "hidden": false
@@ -199,6 +231,9 @@ function main(config) {
   if (proxyCount === 0 && proxyProviderCount === 0) {
     throw new Error("配置文件中未找到任何代理节点/提供商，请先配置代理！");
   }
+
+  const effectivePingUrl = resolvePingUrl();
+  groupBaseOption.url = effectivePingUrl;
 
 // 1. 覆盖代理组配置
   config["proxy-groups"] = [
@@ -278,7 +313,8 @@ function main(config) {
     }
   };
 
-  // 5. 设置日志级别
+  // 5. 统一延迟与日志级别
+  config["unified-delay"] = true;
   config["log-level"] = "error";
 
   // 6. 清理/对齐所有节点的 dialer-proxy（避免覆写组名后触发 not found）
