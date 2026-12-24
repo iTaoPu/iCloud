@@ -208,6 +208,7 @@ function assignGroupBase(target, extra, withHealthCheck) {
   const obj = extra || {};
   const includePing = withHealthCheck !== false;
   for (const k in groupBaseOption) {
+    if (k === "hidden") continue;
     if (!includePing && (k === "url" || k === "interval" || k === "timeout" || k === "lazy" || k === "max-failed-times")) {
       continue;
     }
@@ -215,6 +216,9 @@ function assignGroupBase(target, extra, withHealthCheck) {
   }
   for (const k in obj) {
     target[k] = obj[k];
+  }
+  if (!("hidden" in target)) {
+    target["hidden"] = groupBaseOption.hidden;
   }
   return target;
 }
@@ -259,7 +263,7 @@ function main(config) {
       "type": "select",
       "include-all": true,
       "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/Catnet.png"
-    }, null, false),
+    }, null, true),
     assignGroupBase({
       "name": "♻️延迟选优",
       "type": "url-test",
@@ -307,19 +311,30 @@ function main(config) {
   // 3. 注入 DNS 配置
   config["dns"] = dnsConfig;
 
-  // 4. 注入域名嗅探 (Sniffer)（保留已有字段，仅补全/覆盖指定项）
+  // 4. 注入域名嗅探 (Sniffer)（合并已有字段并补全默认端口/覆盖项）
   const existingSniffer = config["sniffer"] && typeof config["sniffer"] === "object"
     ? config["sniffer"]
     : {};
   const existingSniff = existingSniffer.sniff && typeof existingSniffer.sniff === "object"
     ? existingSniffer.sniff
     : {};
+
+  function mergeSniffProtocol(existing, defaults) {
+    const src = existing && typeof existing === "object" ? existing : {};
+    return {
+      "ports": Array.isArray(src.ports) && src.ports.length > 0 ? src.ports : defaults.ports,
+      "override-destination": typeof src["override-destination"] === "boolean"
+        ? src["override-destination"]
+        : defaults["override-destination"]
+    };
+  }
+
   config["sniffer"] = {
     "enable": true,
     "sniff": {
-      "TLS": existingSniff.TLS || { "ports": [443, 8443], "override-destination": true },
-      "HTTP": existingSniff.HTTP || { "ports": [80, "8080-8880"], "override-destination": true },
-      "QUIC": existingSniff.QUIC || { "ports": [443, 8443], "override-destination": true }
+      "TLS": mergeSniffProtocol(existingSniff.TLS, { "ports": [443, 8443], "override-destination": true }),
+      "HTTP": mergeSniffProtocol(existingSniff.HTTP, { "ports": [80, "8080-8880"], "override-destination": true }),
+      "QUIC": mergeSniffProtocol(existingSniff.QUIC, { "ports": [443, 8443], "override-destination": true })
     }
   };
 
@@ -327,7 +342,7 @@ function main(config) {
   config["unified-delay"] = true;
   config["log-level"] = config["log-level"] || "error";
 
-  // 6. 清理/对齐所有节点的 dialer-proxy（避免覆写组名后触发 not found）
+  // 6. 清理/对齐所有节点的 dialer-proxy（仅在目标失效时清理或回退，保留合法链式前置）
   if (Array.isArray(config.proxies)) {
     const groups = Array.isArray(config["proxy-groups"]) ? config["proxy-groups"] : [];
     const validTargets = ["DIRECT", "REJECT"];
@@ -355,13 +370,18 @@ function main(config) {
       if (!proxy || typeof proxy !== "object" || !("dialer-proxy" in proxy)) continue;
       const rawTarget = proxy["dialer-proxy"];
       const target = typeof rawTarget === "string" ? rawTarget.replace(/^\s+|\s+$/g, "") : "";
-      const isValid = validTargets.indexOf(target) !== -1;
-      if (!target || target === proxy.name || !isValid) {
+      if (!target || target === proxy.name) {
+        delete proxy["dialer-proxy"];
+        continue;
+      }
+      if (validTargets.indexOf(target) === -1) {
         if (fallbackGroup && fallbackGroup !== proxy.name) {
           proxy["dialer-proxy"] = fallbackGroup;
         } else {
           delete proxy["dialer-proxy"];
         }
+      } else {
+        proxy["dialer-proxy"] = target;
       }
     }
   }
