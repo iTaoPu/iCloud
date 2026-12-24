@@ -1,5 +1,5 @@
 /*
- * Clash 配置增强脚本 - 防DNS泄露 + 规则优化 (完全还原格式版)
+ * Clash 配置增强脚本 - 防DNS泄露 + 规则优化 (Bettbox / Clash Verge 兼容版)
  * * 功能：自动覆盖Clash配置中的DNS、规则、代理组等核心配置
  * * 注意：本脚本需要 Clash Meta(Mihomo) 内核支持
  */
@@ -11,7 +11,7 @@ const domesticNameservers = [
 ];
 
 const foreignNameservers = [
-  "https://cloudflare-dns.com/dns-query", // Cloudflare DNS
+  "https://cloudflare-dns.com/dns-query", // Cloudflare DNS（官方）
   "https://dns.google/dns-query",         // Google DNS
 ];
 
@@ -27,8 +27,10 @@ const dnsConfig = {
   "fake-ip-filter": [
     "+.lan",
     "+.local",
+    "+.internal",
     "+.msftconnecttest.com",
     "+.msftncsi.com",
+    "captive.apple.com",
     "localhost.ptlogin2.qq.com",
     "localhost.sec.qq.com",
     "localhost.work.weixin.qq.com",
@@ -44,12 +46,7 @@ const dnsConfig = {
   "fallback-filter": {
     "geosite": [
       "geolocation-!cn",
-      "gfw",
-      "google",
-      "youtube",
-      "github",
-      "telegram",
-      "cloudflare"
+      "gfw"
     ],
     "geoip": true,
     "geoip-code": "CN",
@@ -69,79 +66,105 @@ const ruleProviderCommon = {
 // ===================== 规则集配置 =====================
 const ruleProviders = {
   "reject": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "domain",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/reject.txt",
     "path": "./ruleset/reject.yaml"
   },
   "icloud": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "domain",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/icloud.txt",
     "path": "./ruleset/icloud.yaml"
   },
   "apple": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "domain",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/apple.txt",
     "path": "./ruleset/apple.yaml"
   },
   "google": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "domain",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/google.txt",
     "path": "./ruleset/google.yaml"
   },
   "proxy": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "domain",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/proxy.txt",
     "path": "./ruleset/proxy.yaml"
   },
   "direct": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "domain",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/direct.txt",
     "path": "./ruleset/direct.yaml"
   },
   "private": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "domain",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/private.txt",
     "path": "./ruleset/private.yaml"
   },
   "gfw": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "domain",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/gfw.txt",
     "path": "./ruleset/gfw.yaml"
   },
   "tld-not-cn": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "domain",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/tld-not-cn.txt",
     "path": "./ruleset/tld-not-cn.yaml"
   },
   "telegramcidr": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "ipcidr",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/telegramcidr.txt",
     "path": "./ruleset/telegramcidr.yaml"
   },
   "cncidr": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "ipcidr",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/cncidr.txt",
     "path": "./ruleset/cncidr.yaml"
   },
   "lancidr": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "ipcidr",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/lancidr.txt",
     "path": "./ruleset/lancidr.yaml"
   },
   "applications": {
-    ...ruleProviderCommon,
+    "type": ruleProviderCommon.type,
+    "format": ruleProviderCommon.format,
+    "interval": ruleProviderCommon.interval,
     "behavior": "classical",
     "url": "https://cdn.jsdelivr.net/gh/iTaoPu/Clash.Rules@release/applications.txt",
     "path": "./ruleset/applications.yaml"
@@ -171,36 +194,7 @@ const rules = [
 
 // ===================== 代理组通用配置 =====================
 const pingPrimaryUrl = "http://cp.cloudflare.com/generate_204";
-const pingFallbackUrl = "http://www.gstatic.com/generate_204";
-let activePingUrl = pingPrimaryUrl;
-let pingFallbackPromise = null;
-
-function resolvePingUrl() {
-  if (typeof fetch !== "function") return activePingUrl;
-  if (!pingFallbackPromise) {
-    const controller = typeof AbortController === "function" ? new AbortController() : null;
-    const timer = setTimeout(() => {
-      if (controller) controller.abort();
-    }, 2000);
-    pingFallbackPromise = fetch(pingPrimaryUrl, {
-      method: "HEAD",
-      cache: "no-store",
-      signal: controller ? controller.signal : undefined
-    })
-      .then((res) => {
-        if (!res || (!res.ok && res.status !== 204)) {
-          activePingUrl = pingFallbackUrl;
-        }
-        return activePingUrl;
-      })
-      .catch(() => {
-        activePingUrl = pingFallbackUrl;
-        return activePingUrl;
-      })
-      .finally(() => clearTimeout(timer));
-  }
-  return activePingUrl;
-}
+const pingFallbackUrl = "http://www.gstatic.com/generate_204"; // 备用
 
 const groupBaseOption = {
   "interval": 300,
@@ -211,8 +205,23 @@ const groupBaseOption = {
   "hidden": false
 };
 
+function assignGroupBase(target, extra) {
+  const obj = extra || {};
+  for (const k in groupBaseOption) {
+    target[k] = groupBaseOption[k];
+  }
+  for (const k in obj) {
+    target[k] = obj[k];
+  }
+  return target;
+}
+
 // ===================== 主函数（配置入口） =====================
 function main(config) {
+  if (!config || typeof config !== "object") {
+    config = {};
+  }
+
 // Geo 数据库
   config["geodata-mode"] = true;
   config["geo-auto-update"] = true;
@@ -223,77 +232,69 @@ function main(config) {
     "mmdb": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@release/country-lite.mmdb",
     "asn": "https://cdn.jsdmirror.com/gh/MetaCubeX/meta-rules-dat@release/GeoLite2-ASN.mmdb"
   };
-  const proxyCount = config?.proxies?.length ?? 0;
-  const proxyProviderCount = typeof config?.["proxy-providers"] === "object" 
-    ? Object.keys(config["proxy-providers"]).length 
+
+  const proxyCount = config.proxies && Array.isArray(config.proxies) ? config.proxies.length : 0;
+  const providersObj = config["proxy-providers"];
+  const proxyProviderCount = providersObj && typeof providersObj === "object"
+    ? Object.keys(providersObj).length
     : 0;
-  
+
   if (proxyCount === 0 && proxyProviderCount === 0) {
     throw new Error("配置文件中未找到任何代理节点/提供商，请先配置代理！");
   }
-
-  const effectivePingUrl = resolvePingUrl();
-  groupBaseOption.url = effectivePingUrl;
 
 // 1. 覆盖代理组配置
   config["proxy-groups"] = [
     {
       "name": "🌐节点选择",
       "type": "select",
-      "proxies": ["♻️延迟选优", "☑️手动切换", "🔯故障转移", "🔮负载均衡","DIRECT", "🛑全球拦截"],
+      "proxies": ["♻️延迟选优", "☑️手动切换", "🔯故障转移", "🔮负载均衡", "DIRECT", "🛑全球拦截"],
       "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/Area.png"
     },
-    { 
-      "name": "☑️手动切换", 
-      "type": "select", 
-      "include-all": true, 
-      ...groupBaseOption, 
-      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/Catnet.png" 
-    },
-    { 
-      "name": "♻️延迟选优", 
-    "type": "url-test", 
-    "include-all": true, 
-    ...groupBaseOption, 
-    "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/Auto.png" 
-    },
-    { 
-      "name": "🔯故障转移", 
-      "type": "fallback", 
-      "include-all": true, 
-      ...groupBaseOption, 
-      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/ambulance.png" 
-    },
-    { 
-      "name": "🔮负载均衡", 
-    "type": "load-balance", 
-    "strategy": "consistent-hashing", 
-    "include-all": true, 
-    ...groupBaseOption, 
-    "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/balance.png" 
-    },
-    { 
-      "name": "🎯全球直连", 
-      "type": "select", 
-      "proxies": ["DIRECT", "🌐节点选择", "🔯故障转移", "🔮负载均衡"], 
-      ...groupBaseOption,
-      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/link.png" 
-    },
-    { 
-      "name": "🛑全球拦截", 
-      "type": "select", 
-      "proxies": ["REJECT", "DIRECT"], 
-      ...groupBaseOption, 
-      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/Reject.png" 
-    },
-    { 
-      "name": "🐟漏网之鱼", 
-      "type": "select", 
-      "proxies": ["🌐节点选择", "🎯全球直连", "🔯故障转移", "🔮负载均衡", "DIRECT"], 
-      "include-all": true, 
-      ...groupBaseOption, 
-      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/fish.png" 
-    }
+    assignGroupBase({
+      "name": "☑️手动切换",
+      "type": "select",
+      "include-all": true,
+      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/Catnet.png"
+    }),
+    assignGroupBase({
+      "name": "♻️延迟选优",
+      "type": "url-test",
+      "include-all": true,
+      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/Auto.png"
+    }),
+    assignGroupBase({
+      "name": "🔯故障转移",
+      "type": "fallback",
+      "include-all": true,
+      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/ambulance.png"
+    }),
+    assignGroupBase({
+      "name": "🔮负载均衡",
+      "type": "load-balance",
+      "strategy": "consistent-hashing",
+      "include-all": true,
+      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/balance.png"
+    }),
+    assignGroupBase({
+      "name": "🎯全球直连",
+      "type": "select",
+      "proxies": ["DIRECT", "🌐节点选择", "🔯故障转移", "🔮负载均衡"],
+      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/link.png"
+    }),
+    assignGroupBase({
+      "name": "🛑全球拦截",
+      "type": "select",
+      "proxies": ["REJECT", "DIRECT"],
+      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/Reject.png"
+    }),
+    assignGroupBase({
+      "name": "🐟漏网之鱼",
+      "type": "select",
+      "proxies": ["🌐节点选择", "🎯全球直连", "🔯故障转移", "🔮负载均衡", "DIRECT"],
+      "include-all": true,
+      "icon": "https://cdn.jsdelivr.net/gh/iTaoPu/iCloud@Grey/IconSet/fish.png"
+    })
   ];
 
   // 2. 覆盖规则集和规则
@@ -303,39 +304,56 @@ function main(config) {
   // 3. 注入 DNS 配置
   config["dns"] = dnsConfig;
 
-  // 4. 注入域名嗅探 (Sniffer)
+  // 4. 注入域名嗅探 (Sniffer)（保留已有字段，仅补全/覆盖指定项）
+  const existingSniffer = config["sniffer"] && typeof config["sniffer"] === "object"
+    ? config["sniffer"]
+    : {};
+  const existingSniff = existingSniffer.sniff && typeof existingSniffer.sniff === "object"
+    ? existingSniffer.sniff
+    : {};
   config["sniffer"] = {
     "enable": true,
     "sniff": {
-      "TLS": { "ports": [443, 8443], "override-destination": true },
-      "HTTP": { "ports": [80, "8080-8880"], "override-destination": true },
-      "QUIC": { "ports": [443, 8443], "override-destination": true }
+      "TLS": existingSniff.TLS || { "ports": [443, 8443], "override-destination": true },
+      "HTTP": existingSniff.HTTP || { "ports": [80, "8080-8880"], "override-destination": true },
+      "QUIC": existingSniff.QUIC || { "ports": [443, 8443], "override-destination": true }
     }
   };
 
   // 5. 统一延迟与日志级别
   config["unified-delay"] = true;
-  config["log-level"] = "error";
+  config["log-level"] = config["log-level"] || "error";
 
   // 6. 清理/对齐所有节点的 dialer-proxy（避免覆写组名后触发 not found）
   if (Array.isArray(config.proxies)) {
     const groups = Array.isArray(config["proxy-groups"]) ? config["proxy-groups"] : [];
-    const validTargets = new Set(["DIRECT", "REJECT"]);
-    for (const g of groups) {
-      if (g && typeof g.name === "string" && g.name) validTargets.add(g.name);
+    const validTargets = ["DIRECT", "REJECT"];
+    for (let i = 0; i < groups.length; i++) {
+      const g = groups[i];
+      if (g && typeof g.name === "string" && g.name) validTargets.push(g.name);
     }
-    for (const p of config.proxies) {
-      if (p && typeof p.name === "string" && p.name) validTargets.add(p.name);
+    for (let i = 0; i < config.proxies.length; i++) {
+      const p = config.proxies[i];
+      if (p && typeof p.name === "string" && p.name) validTargets.push(p.name);
     }
-    const fallbackGroup =
-      groups.find((g) => g && g.name === "🌐节点选择")?.name ||
-      groups[0]?.name ||
-      null;
+    let fallbackGroup = null;
+    for (let i = 0; i < groups.length; i++) {
+      if (groups[i] && groups[i].name === "🌐节点选择") {
+        fallbackGroup = groups[i].name;
+        break;
+      }
+    }
+    if (!fallbackGroup && groups.length > 0 && groups[0]) {
+      fallbackGroup = groups[0].name || null;
+    }
 
-    for (const proxy of config.proxies) {
+    for (let i = 0; i < config.proxies.length; i++) {
+      const proxy = config.proxies[i];
       if (!proxy || typeof proxy !== "object" || !("dialer-proxy" in proxy)) continue;
-      const target = typeof proxy["dialer-proxy"] === "string" ? proxy["dialer-proxy"].trim() : "";
-      if (!target || target === proxy.name || !validTargets.has(target)) {
+      const rawTarget = proxy["dialer-proxy"];
+      const target = typeof rawTarget === "string" ? rawTarget.replace(/^\s+|\s+$/g, "") : "";
+      const isValid = validTargets.indexOf(target) !== -1;
+      if (!target || target === proxy.name || !isValid) {
         if (fallbackGroup && fallbackGroup !== proxy.name) {
           proxy["dialer-proxy"] = fallbackGroup;
         } else {
