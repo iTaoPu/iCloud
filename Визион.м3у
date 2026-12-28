@@ -483,7 +483,7 @@ http://112.86.202.37:8112/JSBC_iptv/C10000424@JSBC
 http://112.86.202.37:8112/JSBC_iptv/C10000187@JSBC
 #EXTINF:-1 tvg-name="快乐垂钓" tvg-logo="https://logo.sspai.pp.ua/img/klcd.png" group-title="🎯数字频道･单播",快乐垂钓
 http://112.86.202.37:8112/JSBC_iptv/C10000142@JSBC
-#EXTINF:-1 tvg-name="梨园" tvg-logo="https://logo.sspai.pp.ua/img/lypd.png" group-title="🎯数字频道･单播･单播",梨园
+#EXTINF:-1 tvg-name="梨园" tvg-logo="https://logo.sspai.pp.ua/img/lypd.png" group-title="🎯数字频道･单播",梨园
 http://112.86.202.37:8112/JSBC_iptv/C10000235@JSBC
 #EXTINF:-1 tvg-name="文物宝库" tvg-logo="https://logo.sspai.pp.ua/img/wwbk.png" group-title="🎯数字频道･单播",文物宝库
 http://112.86.202.37:8112/JSBC_iptv/C10000237@JSBC
